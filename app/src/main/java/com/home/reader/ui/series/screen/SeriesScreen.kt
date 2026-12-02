@@ -140,7 +140,7 @@ fun SeriesScreen(
     if (showRenameDialog) {
         RenameDialog(
             title = "Rename series",
-            baseText = state.first { it.id == selectedSeriesState }.name,
+            baseText = state.firstOrNull { it.id == selectedSeriesState }?.name ?: return,
             onDismiss = {
                 selectedSeriesState = null
                 showRenameDialog = false

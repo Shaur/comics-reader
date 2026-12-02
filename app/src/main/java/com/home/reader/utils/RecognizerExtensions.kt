@@ -17,15 +17,6 @@ data class RecognizedBlock(
     val data: List<RecognizedData>
 )
 
-private val ZERO_BLOCK = Rect(0, 0, 0, 0)
-
-private fun error(exception: Exception): RecognizedBlock {
-    return RecognizedBlock(
-        data = listOf(),
-        rect = ZERO_BLOCK
-    )
-}
-
 suspend fun TextRecognizer.process(
     graphicsLayer: GraphicsLayer,
     onResult: (List<RecognizedBlock>) -> Unit
@@ -36,20 +27,20 @@ suspend fun TextRecognizer.process(
     this.process(bitmap, 0)
         .addOnSuccessListener { text ->
             val positions = text.textBlocks
+                .filter { block -> block.boundingBox != null }
                 .mapNotNull { block ->
                     val data = block.lines.mapNotNull(::convert)
 
                     RecognizedBlock(
                         data = data,
-                        rect = block.boundingBox ?: ZERO_BLOCK
+                        rect = block.boundingBox!!
                     )
                 }
 
             onResult(positions)
         }
-        .addOnFailureListener { exception ->
-            val positions = listOf(error(exception))
-            onResult(positions)
+        .addOnFailureListener {
+            onResult(listOf())
         }
 }
 
@@ -57,6 +48,6 @@ private fun convert(line: Text.Line): RecognizedData {
     return RecognizedData(
         text = line.text.uppercase(),
         lines = 1,
-        rect = line.boundingBox ?: ZERO_BLOCK
+        rect = line.boundingBox!!
     )
 }

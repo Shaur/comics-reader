@@ -49,7 +49,11 @@ class CatalogueViewModel(
 
     fun refreshIssuesState(seriesId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            issuesState.value = api.getIssues(seriesId)
+            issuesState.value = try {
+                api.getIssues(seriesId)
+            } catch (_: Exception) {
+                listOf()
+            }
 
             val ids = issuesState.value.map { it.id }.toSet()
             cached.value = issueRepository.getCached(ids).associate { it.externalId!! to true }

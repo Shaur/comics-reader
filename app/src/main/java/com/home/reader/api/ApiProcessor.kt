@@ -132,7 +132,9 @@ class ApiProcessor(private val host: String) {
             return Result.failure(this.code)
         }
 
-        val value = Gson().fromJson(InputStreamReader(this.body.byteStream()), type) as T
+        val value = InputStreamReader(this.body.byteStream())
+            .use { reader -> Gson().fromJson(reader, type) as T }
+
         return Result(value)
     }
 

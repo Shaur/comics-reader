@@ -19,6 +19,7 @@ fun KeepScreenOn() {
 
         onDispose {
             window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            window?.insetsController?.show(WindowInsets.Type.systemBars())
         }
     }
 }

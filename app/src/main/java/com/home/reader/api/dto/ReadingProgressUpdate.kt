@@ -1,6 +1,8 @@
 package com.home.reader.api.dto
 
+import com.google.gson.annotations.SerializedName
+
 data class ReadingProgressUpdate(
-    val currentPage: Int,
-    val updateTime: Long
+    @SerializedName("currentPage") val currentPage: Int,
+    @SerializedName("updateTime") val updateTime: Long
 )

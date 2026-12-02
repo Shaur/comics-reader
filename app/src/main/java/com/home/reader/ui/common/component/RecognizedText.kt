@@ -47,7 +47,11 @@ fun RecognizedText(data: RecognizedData, baseOffsetX: Dp, height: Dp) {
         maxLines = data.lines
     )
 
-    val fontSize = ((data.rect.width() * baseFontSize) / measureResult.size.width).sp
+    val fontSize = if (measureResult.size.width > 0) {
+        ((data.rect.width() * baseFontSize) / measureResult.size.width).sp
+    } else {
+        baseFontSize.sp
+    }
     val offsetX = if (relativeBounds.x - baseOffsetX >= 0.dp) relativeBounds.x - baseOffsetX else 0.dp
     Text(
         text = data.text,

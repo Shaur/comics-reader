@@ -14,6 +14,7 @@ import com.home.reader.utils.resolve
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.io.File
+import java.io.FileNotFoundException
 
 class ReaderViewModel(
     context: Context,
@@ -38,7 +39,7 @@ class ReaderViewModel(
             files = issueDir.listFiles()?.sortedWith(comparator) ?: listOf()
         }
 
-        return files[page]
+        return files.getOrNull(page) ?: throw FileNotFoundException("File $issueId, $page not found")
     }
 
     fun requestPage(page: Int): ImageRequest.Builder {

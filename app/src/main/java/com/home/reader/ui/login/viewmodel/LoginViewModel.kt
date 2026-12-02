@@ -19,7 +19,11 @@ class LoginViewModel(
 
     fun login(username: String, password: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            val isLogin = api.login(username, password)
+            val isLogin = try {
+                api.login(username, password)
+            } catch (_: Exception) {
+                false
+            }
             loginError.value = !isLogin
         }
     }

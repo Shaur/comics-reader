@@ -1,9 +1,11 @@
 package com.home.reader.api.dto
 
+import com.google.gson.annotations.SerializedName
+
 data class Result<T>(
-    val value: T?,
-    val type: Type = Type.SUCCESS,
-    val failReason: FailReason? = null
+    @SerializedName("value") val value: T?,
+    @SerializedName("type") val type: Type = Type.SUCCESS,
+    @SerializedName("failReason") val failReason: FailReason? = null
 ) {
     enum class Type {
         SUCCESS,

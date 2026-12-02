@@ -78,7 +78,11 @@ class DownloadIssueWorker(
     }
 
     private fun progressData(issueId: Long, currentPage: Int, pagesCount: Int): Data {
-        val progress = (currentPage + 1f) / pagesCount
+        val progress = if (pagesCount == 0) {
+            0f
+        } else {
+            (currentPage + 1f) / pagesCount
+        }
 
         return Data.Builder()
             .putLong(DOWNLOAD_WORKER_ISSUE_ID, issueId)

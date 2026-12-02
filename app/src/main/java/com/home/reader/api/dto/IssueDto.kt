@@ -1,21 +1,22 @@
 package com.home.reader.api.dto
 
+import com.google.gson.annotations.SerializedName
 import java.util.Date
 
 data class IssueDto(
 
-    val id: Long,
+    @SerializedName("id") val id: Long,
 
-    val number: String,
+    @SerializedName("number") val number: String,
 
-    val summary: String = "",
+    @SerializedName("summary") val summary: String = "",
 
-    val seriesId: Long,
+    @SerializedName("seriesId") val seriesId: Long,
 
-    val pagesCount: Int,
+    @SerializedName("pagesCount") val pagesCount: Int,
 
-    val currentPage: Int = 0,
+    @SerializedName("currentPage") val currentPage: Int = 0,
 
-    val publicationDate: Date
+    @SerializedName("publicationDate") val publicationDate: Date
 )
 

@@ -28,6 +28,8 @@ class ImportComicsWorker(
 ) : CoroutineWorker(context, parameters) {
 
     companion object {
+
+        const val IMPORT_WORKER_TAG = "worker.import"
         const val IMPORT_WORKER_RESULT_KEY = "worker.import.result"
         const val IMPORT_WORKER_URI_KEY = "worker.import.uri"
         const val IMPORT_WORKER_SERIES_ID_KEY = "worker.import.series"

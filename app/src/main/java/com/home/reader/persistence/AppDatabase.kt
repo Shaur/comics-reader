@@ -14,7 +14,7 @@ import com.home.reader.persistence.entity.User
 @Database(
     entities = [Issue::class, Series::class, User::class],
     version = 3,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
 
@@ -38,6 +38,7 @@ abstract class AppDatabase : RoomDatabase() {
             AppDatabase::class.java,
             "reader-database"
         )
+            .fallbackToDestructiveMigration(true)
             .build()
     }
 }

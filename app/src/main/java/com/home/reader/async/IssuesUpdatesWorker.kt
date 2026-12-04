@@ -23,22 +23,20 @@ class IssuesUpdatesWorker(
     }
 
     override suspend fun doWork(): Result {
-        with(applicationContext) {
-            val issues = repository.issuesForUpdate()
-            for (i in issues.indices) {
-                val issue = issues[i]
-                notificator.showProgressNotification(issues.size, i)
+        val issues = repository.issuesForUpdate()
+        for (i in issues.indices) {
+            val issue = issues[i]
+            notificator.showProgressNotification(issues.size, i)
 
-                val remoteIssue = api.getIssue(issue.externalId!!)
-                val currentPage = remoteIssue.currentPage
-                if (currentPage != issue.currentPage) {
-                    repository.update(issue.copy(currentPage = currentPage))
-                    setProgress(notifyUpdateResultData(issue.seriesId, currentPage, currentPage + 1 == issue.pagesCount))
-                }
+            val remoteIssue = api.getIssue(issue.externalId!!)
+            val currentPage = remoteIssue.currentPage
+            if (currentPage != issue.currentPage) {
+                repository.update(issue.copy(currentPage = currentPage))
+                setProgress(notifyUpdateResultData(issue.seriesId, currentPage, currentPage + 1 == issue.pagesCount))
             }
-
-            notificator.completeNotification()
         }
+
+        notificator.completeNotification()
 
         return Result.success()
     }

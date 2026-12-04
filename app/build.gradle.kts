@@ -141,3 +141,7 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
 
 }
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}

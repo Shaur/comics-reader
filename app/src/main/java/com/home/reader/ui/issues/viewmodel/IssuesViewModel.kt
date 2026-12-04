@@ -8,6 +8,7 @@ import com.home.reader.component.dto.IssueDto
 import com.home.reader.persistence.entity.Issue
 import com.home.reader.persistence.repository.IssueRepository
 import com.home.reader.utils.coversPath
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlin.io.path.absolutePathString
 
@@ -22,7 +23,7 @@ class IssuesViewModel(
     private val dataDir = context.filesDir
 
     fun removeIssue(id: Long) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.delete(id)
             dataDir.resolve(id.toString()).deleteRecursively()
         }

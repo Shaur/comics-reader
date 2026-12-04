@@ -2,6 +2,7 @@ package com.home.reader.ui.series.viewmodel
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
@@ -22,6 +23,7 @@ import com.home.reader.persistence.repository.UserRepository
 import com.home.reader.utils.coversPath
 import com.home.reader.utils.toNormalizedName
 import kotlinx.coroutines.launch
+import java.util.UUID
 import kotlin.io.path.absolutePathString
 
 class SeriesViewModel(
@@ -38,10 +40,34 @@ class SeriesViewModel(
 
     private val coversDir = context.coversPath()
 
+    private var knownSucceededJobs: Set<UUID>? = null
+
+    private val importResults by lazy {
+        workerManager.getWorkInfosByTagLiveData(ImportComicsWorker.IMPORT_WORKER_TAG)
+    }
+
+    private val importResultsObserver: Observer<List<WorkInfo>> = Observer { infos ->
+        val succeeded = infos.filter { it.state == WorkInfo.State.SUCCEEDED }
+        val known = knownSucceededJobs
+        knownSucceededJobs = succeeded.map { it.id }.toSet()
+
+        if (known == null) return@Observer
+
+        val fresh = succeeded.filter { it.id !in known }
+        for (info in fresh) {
+            val seriesId = info.outputData.getLong(IMPORT_WORKER_SERIES_ID_KEY, -1L)
+            if (seriesId != -1L) {
+                insertSeries(seriesId)
+            }
+        }
+    }
+
     init {
         viewModelScope.launch {
             loginState.value = userRepository.get()
         }
+
+        importResults.observeForever(importResultsObserver)
     }
 
     fun loadIssues(uris: List<Uri>) {
@@ -52,21 +78,10 @@ class SeriesViewModel(
 
             val importComicsWorkerRequest = OneTimeWorkRequestBuilder<ImportComicsWorker>()
                 .setInputData(data)
+                .addTag(ImportComicsWorker.IMPORT_WORKER_TAG)
                 .build()
 
-            workerManager.getWorkInfoByIdLiveData(importComicsWorkerRequest.id)
-                .observeForever(importFileObserver)
-
             workerManager.enqueue(importComicsWorkerRequest)
-        }
-    }
-
-    private val importFileObserver = Observer<WorkInfo?> {
-        if (it == null) return@Observer
-        val seriesId = it.outputData.getLong(IMPORT_WORKER_SERIES_ID_KEY, -1L)
-
-        if (seriesId != -1L) {
-            insertSeries(seriesId)
         }
     }
 
@@ -79,7 +94,7 @@ class SeriesViewModel(
                     add(convert(series, issues))
                     addAll(state.value)
                 } else {
-                    add(existsSeries.copy(issuesCount = existsSeries.issuesCount + 1))
+                    add(convert(series, issues))
                     addAll(state.value - existsSeries)
                 }
             }
@@ -113,9 +128,11 @@ class SeriesViewModel(
 
     fun refresh() {
         viewModelScope.launch {
-            state.value = repository.getAll()
+            val all = repository.getAll()
                 .filter { (_, issues) -> issues.isNotEmpty() }
                 .map { (series, issues) -> convert(series, issues) }
+            Log.i("Refresh-debug", "All: ${all.size}")
+            state.value = all
         }
     }
 
@@ -139,6 +156,10 @@ class SeriesViewModel(
             }
         }
 
+    }
+
+    override fun onCleared() {
+        importResults.removeObserver(importResultsObserver)
     }
 
 }

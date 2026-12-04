@@ -54,7 +54,10 @@ fun NavigationMenu(
                 selected = currentDestination.value == "shelf",
                 onClick = {
                     currentDestination.value = "shelf"
-                    controller.navigate(NavigationRoutes.Authenticated.Series)
+                    controller.navigate(NavigationRoutes.Authenticated.Series) {
+                        popUpTo(NavigationRoutes.Authenticated.Series) { inclusive = false }
+                        launchSingleTop = true
+                    }
                 }
             )
 

@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.home.reader.ui.AppViewModelProvider
 import com.home.reader.ui.common.component.BottomSheetButton
@@ -47,7 +48,10 @@ fun IssuesScreen(
     var selectedIssueState by remember { mutableStateOf<Long?>(null) }
     val sheetState = rememberModalBottomSheetState()
 
-    viewModel.refresh(seriesId)
+    LifecycleResumeEffect(seriesId) {
+        viewModel.refresh(seriesId)
+        onPauseOrDispose { }
+    }
 
     Scaffold(
         topBar = {

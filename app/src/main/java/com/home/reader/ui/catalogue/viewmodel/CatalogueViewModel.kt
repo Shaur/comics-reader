@@ -72,24 +72,46 @@ class CatalogueViewModel(
             .setInputData(data)
             .build()
 
-        workerManager.getWorkInfoByIdLiveData(downloadIssueWorkerRequest.id)
-            .observeForever(downloadIssueObserver)
+        val liveData = workerManager.getWorkInfoByIdLiveData(downloadIssueWorkerRequest.id)
+
+        val observer = DownloadIssueObserver(
+            onFinish = { instance ->
+                liveData
+                    .removeObserver(instance)
+            },
+            onProgress = { issueId, progress, isFinished ->
+                if (isFinished) {
+                    cached.value += (issueId to true)
+                }
+
+                downloadProgress.value += (issueId to progress)
+            }
+        )
+
+        liveData.observeForever(observer)
 
         workerManager.enqueue(downloadIssueWorkerRequest)
     }
 
-    private val downloadIssueObserver = Observer<WorkInfo?> {
-        if (it == null) return@Observer
+    private class DownloadIssueObserver(
+        private val onFinish: (observer: Observer<WorkInfo?>) -> Unit,
+        private val onProgress: (issue: Long, progress: Float, isFinished: Boolean) -> Unit
+    ) : Observer<WorkInfo?> {
 
-        val issueId = it.progress.getLong(DownloadIssueWorker.DOWNLOAD_WORKER_ISSUE_ID, 0)
-        val progress = it.progress.getFloat(DownloadIssueWorker.DOWNLOAD_WORKER_PROGRESS, 0f)
+        override fun onChanged(value: WorkInfo?) {
+            if (value == null) return
 
-        downloadProgress.value += (issueId to progress)
-        Log.i("Downloading", "$issueId $progress ${it.state}")
-        if (it.state == WorkInfo.State.SUCCEEDED || progress == 1f) {
-            cached.value += (issueId to true)
-            downloadProgress.value += (issueId to 1f)
+            val issueId = value.progress.getLong(DownloadIssueWorker.DOWNLOAD_WORKER_ISSUE_ID, 0)
+            val progress = value.progress.getFloat(DownloadIssueWorker.DOWNLOAD_WORKER_PROGRESS, 0f)
+
+            onProgress(issueId, progress, false)
+            Log.i("Downloading", "$issueId $progress ${value.state}")
+            if (value.state == WorkInfo.State.SUCCEEDED) {
+                onProgress(issueId, 1f, true)
+                onFinish(this)
+            }
         }
+
     }
 
 }

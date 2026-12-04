@@ -6,9 +6,6 @@ import com.home.reader.notification.NotificationHelper
 import com.home.reader.persistence.repository.IssueRepository
 import com.home.reader.persistence.repository.SeriesRepository
 import com.home.reader.persistence.repository.UserRepository
-import com.home.reader.persistence.repository.impl.DefaultIssueRepository
-import com.home.reader.persistence.repository.impl.DefaultSeriesRepository
-import com.home.reader.persistence.repository.impl.DefaultUserRepository
 
 interface AppContainer {
     val seriesRepository: SeriesRepository
@@ -20,11 +17,11 @@ interface AppContainer {
 
 class AppDataContainer(context: Context) : AppContainer {
 
-    override val seriesRepository = DefaultSeriesRepository(AppDatabase.invoke(context).seriesDao())
+    override val seriesRepository = AppDatabase.invoke(context).seriesDao()
 
-    override val issueRepository = DefaultIssueRepository(AppDatabase.invoke(context).issueDao())
+    override val issueRepository = AppDatabase.invoke(context).issueDao()
 
-    override val userRepository = DefaultUserRepository(AppDatabase.invoke(context).userDao())
+    override val userRepository = AppDatabase.invoke(context).userDao()
 
     override val api: ApiHandler = ApiHandler(userRepository)
 

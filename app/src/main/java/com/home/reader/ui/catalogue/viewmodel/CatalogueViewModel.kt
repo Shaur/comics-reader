@@ -42,6 +42,10 @@ class CatalogueViewModel(
         .cachedIn(viewModelScope)
 
     var issuesState = mutableStateOf<List<IssueDto>>(listOf())
+
+    var stale = mutableStateOf(false)
+
+    var completedIssuesCount = mutableStateOf<Int?>(null)
     var downloadProgress = mutableStateOf<Map<Long, Float>>(mapOf())
     var cached = mutableStateOf<Map<Long, Boolean>>(mapOf())
 
@@ -61,6 +65,19 @@ class CatalogueViewModel(
     }
 
     fun coverRequest(url: String, size: String = "ORIGINAL"): String = api.buildImageUrl(url, size)
+
+    fun checkStale(seriesId: Long, callback: () -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val newState = api.getSeries(seriesId)
+                stale.value = completedIssuesCount.value != newState.completedIssuesCount
+            } catch (e: Exception) {
+                Log.w("CatalogueViewModel", "Stale check failed", e)
+            } finally {
+                callback()
+            }
+        }
+    }
 
     fun download(seriesId: Long, issueId: Long) {
         val data = Data.Builder()

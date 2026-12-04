@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -43,13 +44,20 @@ fun CatalogueScreen(
     val issuesState by remember { viewModel.issuesState }
     var selectedSeriesId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedSeriesName by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedCompletedIssuesCount by rememberSaveable { viewModel.completedIssuesCount }
     val downloadProgressState by remember { viewModel.downloadProgress }
+    val stale by remember { viewModel.stale }
     val cached by remember { viewModel.cached }
 
     LaunchedEffect(selectedSeriesId) {
         selectedSeriesId?.let { viewModel.refreshIssuesState(it) }
-        if (selectedSeriesId == null) seriesState.refresh()
+        if (selectedSeriesId == null && stale) {
+            seriesState.refresh()
+        }
     }
+
+    val seriesGridState = rememberSaveable(saver = LazyGridState.Saver) { LazyGridState() }
+    val issuesGridState = rememberSaveable(saver = LazyGridState.Saver) { LazyGridState() }
 
     Scaffold(
         topBar = {
@@ -65,12 +73,17 @@ fun CatalogueScreen(
             modifier = Modifier.padding(innerPadding)
         ) {
             BackHandler(enabled = (selectedSeriesId != null)) {
-                selectedSeriesId = null
-                selectedSeriesName = null
+                viewModel.checkStale(selectedSeriesId!!) {
+                    selectedSeriesId = null
+                    selectedSeriesName = null
+                    selectedCompletedIssuesCount = null
+                }
+
             }
 
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(COVER_WIDTH + if (selectedSeriesId == null) 0.dp else 30.dp),
+                state = (if (selectedSeriesId == null) seriesGridState else issuesGridState),
                 modifier = Modifier.padding(top = 10.dp)
             ) {
 
@@ -84,6 +97,7 @@ fun CatalogueScreen(
                                 onClick = {
                                     selectedSeriesId = item.id
                                     selectedSeriesName = item.title
+                                    selectedCompletedIssuesCount = item.completedIssuesCount
                                 }
                             )
                         }

@@ -1,37 +1,28 @@
 package com.home.reader.async
 
-import android.util.Log
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.home.reader.api.ApiHandler
 import com.home.reader.api.dto.SeriesDto
-import com.home.reader.utils.Constants.DEFAULT_PAGE_SIZE
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class SeriesPagingSource(private val api: ApiHandler) : PagingSource<Int, SeriesDto>() {
+class SeriesPagingSource(private val api: ApiHandler) : PagingSource<String, SeriesDto>() {
 
-    override fun getRefreshKey(state: PagingState<Int, SeriesDto>): Int? {
-        val anchorPosition = state.anchorPosition ?: return null
-        return state.closestPageToPosition(anchorPosition)?.prevKey?.plus(1)
-            ?: state.closestPageToPosition(anchorPosition)?.nextKey?.minus(1)
+    override fun getRefreshKey(state: PagingState<String, SeriesDto>): String? {
+        return null
     }
 
-    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, SeriesDto> {
-        val page = params.key ?: 0
-        val pageSize = params.loadSize + 1
-
-        Log.i("Page loader", "Load page $page with page size: $pageSize")
-
+    override suspend fun load(params: LoadParams<String>): LoadResult<String, SeriesDto> {
         try {
-            val items = withContext(Dispatchers.IO) {
-                api.getAllSeries(limit = pageSize, offset = page)
+            val batch = withContext(Dispatchers.IO) {
+                api.getAllSeries(limit = params.loadSize, next = params.key)
             }
 
             return LoadResult.Page(
-                data = items.dropLast(1),
-                prevKey = if (page == 0) null else page - 1,
-                nextKey = if (items.size <= params.loadSize) null else page + (pageSize / DEFAULT_PAGE_SIZE)
+                data = batch.items,
+                prevKey = null,
+                nextKey = batch.next
             )
         } catch (ex: Exception) {
             return LoadResult.Error(ex)

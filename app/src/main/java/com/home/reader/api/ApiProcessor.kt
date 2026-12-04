@@ -6,6 +6,7 @@ import com.home.reader.api.dto.Credentials
 import com.home.reader.api.dto.IssueDto
 import com.home.reader.api.dto.ReadingProgressUpdate
 import com.home.reader.api.dto.Result
+import com.home.reader.api.dto.SeriesBatchDto
 import com.home.reader.api.dto.SeriesDto
 import com.home.reader.api.dto.Token
 import okhttp3.MediaType.Companion.toMediaType
@@ -24,11 +25,6 @@ class ApiProcessor(private val host: String) {
     private companion object {
         val CONTENT_TYPE = "application/json".toMediaType()
 
-        val SERIES_RESULT_TYPE: Type = TypeToken.getParameterized(
-            List::class.java,
-            SeriesDto::class.java
-        ).type
-
         val ISSUES_RESULT_TYPE: Type = TypeToken.getParameterized(
             List::class.java,
             IssueDto::class.java
@@ -36,6 +32,8 @@ class ApiProcessor(private val host: String) {
 
         const val AUTH = "/customer/login"
         const val SERIES = "/series"
+
+        const val CATALOGUE = "/catalogue"
         const val ISSUE = "/issue"
         const val ISSUES = "/issues"
     }
@@ -52,14 +50,14 @@ class ApiProcessor(private val host: String) {
         return client.newCall(request).execute().toResult<Token>()
     }
 
-    fun getAllSeries(token: String, limit: Int, offset: Int): Result<List<SeriesDto>> {
+    fun getAllSeries(token: String, limit: Int, next: String? = null): Result<SeriesBatchDto> {
         val request = Request.Builder()
             .get()
-            .url("$host$SERIES?limit=$limit&offset=$offset")
+            .url("$host$SERIES$CATALOGUE?limit=$limit${next?.let { "&cursor=$it" } ?: ""}")
             .addAuthorizationHeader(token)
             .build()
 
-        return client.newCall(request).execute().toResult(SERIES_RESULT_TYPE)
+        return client.newCall(request).execute().toResult(SeriesBatchDto::class.java)
     }
 
     fun buildImageUrl(url: String, size: String): String {

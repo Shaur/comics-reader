@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import com.home.reader.api.dto.IssueDto
 import com.home.reader.api.dto.SeriesDto
 import com.home.reader.api.dto.Result
+import com.home.reader.api.dto.SeriesBatchDto
 import com.home.reader.api.exception.TokenUpdateFailedException
 import com.home.reader.api.exception.Unauthorized
 import com.home.reader.api.exception.UnknownException
@@ -60,8 +61,8 @@ class ApiHandler(private val userRepository: UserRepository) {
         throw TokenUpdateFailedException()
     }
 
-    suspend fun getAllSeries(limit: Int = 20, offset: Int = 0): List<SeriesDto> {
-        return withToken { processor.getAllSeries(it, limit, offset) }
+    suspend fun getAllSeries(limit: Int = 20, next: String?): SeriesBatchDto {
+        return withToken { processor.getAllSeries(it, limit, next) }
     }
 
     suspend fun getSeries(id: Long): SeriesDto {

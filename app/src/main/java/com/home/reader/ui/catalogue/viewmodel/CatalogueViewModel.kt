@@ -36,7 +36,17 @@ class CatalogueViewModel(
             pageSize = DEFAULT_PAGE_SIZE,
             enablePlaceholders = true
         ),
-        pagingSourceFactory = { SeriesPagingSource(api) },
+        pagingSourceFactory = { SeriesPagingSource(api::getAllSeries) },
+    )
+        .flow
+        .cachedIn(viewModelScope)
+
+    val weeklySeries: Flow<PagingData<SeriesDto>> = Pager(
+        config = PagingConfig(
+            pageSize = DEFAULT_PAGE_SIZE,
+            enablePlaceholders = true
+        ),
+        pagingSourceFactory = { SeriesPagingSource(api::getWeeklySeries) },
     )
         .flow
         .cachedIn(viewModelScope)

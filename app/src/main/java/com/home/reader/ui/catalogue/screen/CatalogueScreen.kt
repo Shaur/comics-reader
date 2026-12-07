@@ -4,7 +4,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -20,6 +22,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +44,7 @@ fun CatalogueScreen(
 ) {
 
     val seriesState = viewModel.seriesState.collectAsLazyPagingItems()
+    val weeklySeriesState = viewModel.weeklySeries.collectAsLazyPagingItems()
     val issuesState by remember { viewModel.issuesState }
     var selectedSeriesId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedSeriesName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -78,7 +82,6 @@ fun CatalogueScreen(
                     selectedSeriesName = null
                     selectedCompletedIssuesCount = null
                 }
-
             }
 
             LazyVerticalGrid(
@@ -87,7 +90,34 @@ fun CatalogueScreen(
                 modifier = Modifier.padding(top = 10.dp)
             ) {
 
+                if (selectedSeriesId == null && weeklySeriesState.itemCount != 0) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text("Weekly comics", style = MaterialTheme.typography.headlineSmall)
+                    }
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        LazyRow(modifier = Modifier.padding(top = 10.dp)) {
+                            items(weeklySeriesState.itemCount) { index ->
+                                val item = weeklySeriesState[index]
+                                if (item != null) {
+                                    CatalogueSeriesItem(
+                                        item = item,
+                                        coverUrl = viewModel.coverRequest(item.cover, "SMALL"),
+                                        onClick = {
+                                            selectedSeriesId = item.id
+                                            selectedSeriesName = item.title
+                                            selectedCompletedIssuesCount = item.completedIssuesCount
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 if (selectedSeriesId == null) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text("Catalogue", style = MaterialTheme.typography.headlineSmall)
+                    }
                     items(seriesState.itemCount) { index ->
                         val item = seriesState[index]
                         if (item != null) {

@@ -65,6 +65,10 @@ class ApiHandler(private val userRepository: UserRepository) {
         return withToken { processor.getAllSeries(it, limit, next) }
     }
 
+    suspend fun getWeeklySeries(limit: Int = 20, next: String?): SeriesBatchDto {
+        return withToken { processor.getWeeklySeries(it, limit, next) }
+    }
+
     suspend fun getSeries(id: Long): SeriesDto {
         return withToken { processor.getSeries(id, it) }
     }

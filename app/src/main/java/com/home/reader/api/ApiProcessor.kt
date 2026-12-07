@@ -36,6 +36,8 @@ class ApiProcessor(private val host: String) {
         const val CATALOGUE = "/catalogue"
         const val ISSUE = "/issue"
         const val ISSUES = "/issues"
+
+        const val NEW = "/new"
     }
 
     fun login(username: String, password: String): Result<Token> {
@@ -54,6 +56,16 @@ class ApiProcessor(private val host: String) {
         val request = Request.Builder()
             .get()
             .url("$host$SERIES$CATALOGUE?limit=$limit${next?.let { "&cursor=$it" } ?: ""}")
+            .addAuthorizationHeader(token)
+            .build()
+
+        return client.newCall(request).execute().toResult(SeriesBatchDto::class.java)
+    }
+
+    fun getWeeklySeries(token: String, limit: Int, next: String? = null): Result<SeriesBatchDto> {
+        val request = Request.Builder()
+            .get()
+            .url("$host$SERIES$NEW?limit=$limit${next?.let { "&cursor=$it" } ?: ""}")
             .addAuthorizationHeader(token)
             .build()
 

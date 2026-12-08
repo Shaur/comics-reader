@@ -57,6 +57,7 @@ fun CatalogueScreen(
         selectedSeriesId?.let { viewModel.refreshIssuesState(it) }
         if (selectedSeriesId == null && stale) {
             seriesState.refresh()
+            weeklySeriesState.refresh()
         }
     }
 

@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 sealed class NavigationRoutes {
 
     @Serializable
-    sealed class Unauthenticated(): NavigationRoutes() {
+    sealed class Unauthenticated : NavigationRoutes() {
 
         @Serializable
         data object Login : Unauthenticated()
@@ -14,16 +14,10 @@ sealed class NavigationRoutes {
     }
 
     @Serializable
-    sealed class Authenticated(): NavigationRoutes() {
+    sealed class Authenticated : NavigationRoutes() {
 
         @Serializable
         object Series : Authenticated()
-
-        @Serializable
-        data class Issues(
-            val seriesId: Long,
-            val name: String
-        )
 
         @Serializable
         object Catalogue : Authenticated()

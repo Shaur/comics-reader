@@ -1,6 +1,5 @@
 package com.home.reader.ui.series.component
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,15 +18,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.rememberAsyncImagePainter
 import com.home.reader.component.dto.SeriesDto
+import com.home.reader.ui.issues.configuration.IssuesScreenConfig
 import com.home.reader.utils.Constants.Sizes.COVER_HEIGHT
 import com.home.reader.utils.Constants.Sizes.COVER_WIDTH
 import java.io.File
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SeriesItem(
     series: SeriesDto,
-    onClick: (id: Long, name: String) -> Unit,
+    onClick: (config: IssuesScreenConfig) -> Unit,
     onLongClick: (id: Long) -> Unit
 ) {
     Column(
@@ -36,7 +35,15 @@ fun SeriesItem(
         modifier = Modifier
             .padding(3.dp)
             .combinedClickable(
-                onClick = { onClick(series.id, series.name) },
+                onClick = {
+                    onClick(
+                        IssuesScreenConfig(
+                            series.id,
+                            series.name,
+                            IssuesScreenConfig.Mode.LOCAL
+                        )
+                    )
+                },
                 onLongClick = { onLongClick(series.id) }
             )
     ) {
@@ -74,6 +81,6 @@ fun PreviewSeriesItem() {
             coverPath = ""
         )
 
-        SeriesItem(series, onClick = {_, _ -> }) {}
+        SeriesItem(series, onClick = { _ -> }) {}
     }
 }

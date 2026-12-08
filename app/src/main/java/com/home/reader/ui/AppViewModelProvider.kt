@@ -30,7 +30,8 @@ object AppViewModelProvider {
         initializer {
             IssuesViewModel(
                 context = readerApplication().applicationContext,
-                repository = readerApplication().container.issueRepository
+                repository = readerApplication().container.issueRepository,
+                api = readerApplication().container.api
             )
         }
 
@@ -50,9 +51,7 @@ object AppViewModelProvider {
 
         initializer {
             CatalogueViewModel(
-                context = readerApplication().applicationContext,
-                api = readerApplication().container.api,
-                issueRepository = readerApplication().container.issueRepository
+                api = readerApplication().container.api
             )
         }
 

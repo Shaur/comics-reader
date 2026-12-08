@@ -1,7 +1,7 @@
 package com.home.reader.component.dto
 
 data class IssueDto(
-    val id: Long,
+    val id: Long?,
     val issue: String,
     val seriesName: String,
     val externalId: Long? = null,

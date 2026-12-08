@@ -26,7 +26,8 @@ fun LoadingFailAlert(
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
         Button(
-            onClick = onRefreshClick
+            onClick = onRefreshClick,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
             Text("Refresh")
         }

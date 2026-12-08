@@ -1,6 +1,5 @@
 package com.home.reader.ui.catalogue.component
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,7 +27,6 @@ import com.home.reader.ui.reader.configuration.ReaderConfig
 import com.home.reader.utils.Constants.Sizes.COVER_HEIGHT
 import com.home.reader.utils.Constants.Sizes.COVER_WIDTH
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CatalogueIssueItem(
     item: IssueDto,

@@ -10,6 +10,7 @@ import com.home.reader.component.dto.ProfileDto
 import com.home.reader.persistence.entity.User
 import com.home.reader.ui.catalogue.screen.CatalogueScreen
 import com.home.reader.ui.common.component.NavigationMenu
+import com.home.reader.ui.issues.configuration.IssuesScreenConfig
 import com.home.reader.ui.issues.screen.IssuesScreen
 import com.home.reader.ui.login.screen.LoginScreen
 import com.home.reader.ui.profile.ProfileScreen
@@ -30,23 +31,19 @@ fun NavGraphBuilder.authenticatedGraph(
         ) {
             SeriesScreen(
                 loginState = loginState,
-                onNavigateToIssuesScreen = { id, name ->
-                    controller.navigate(NavigationRoutes.Authenticated.Issues(id, name))
-                }
+                onNavigateToIssuesScreen = { config -> controller.navigate(config) }
             )
         }
     }
 
-    composable<NavigationRoutes.Authenticated.Issues> {
-        val config: NavigationRoutes.Authenticated.Issues = it.toRoute()
+    composable<IssuesScreenConfig> {
         NavigationMenu(
             loginState = loginState,
             controller = controller,
             currentDestination = currentPosition
         ) {
             IssuesScreen(
-                seriesId = config.seriesId,
-                seriesName = config.name,
+                config = it.toRoute(),
                 onNavigateToReaderScreen = { config -> controller.navigate(config) }
             )
         }
@@ -71,7 +68,7 @@ fun NavGraphBuilder.authenticatedGraph(
             currentDestination = currentPosition
         ) {
             CatalogueScreen(
-                onNavigateToReaderScreen = { config -> controller.navigate(config) }
+                onNavigateToIssuesScreen = { config -> controller.navigate(config) }
             )
         }
     }

@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.core.util.Supplier
-import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -50,7 +49,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(FlowPreview::class, ExperimentalCoilApi::class)
+@OptIn(FlowPreview::class)
 @Composable
 fun ProgressAsyncImage(
     model: Supplier<ImageRequest.Builder>,

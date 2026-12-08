@@ -29,6 +29,7 @@ import com.home.reader.ui.common.component.BottomSheetButton
 import com.home.reader.ui.common.component.RemoveDialog
 import com.home.reader.ui.common.component.RenameDialog
 import com.home.reader.ui.issues.component.IssueItem
+import com.home.reader.ui.issues.configuration.IssuesScreenConfig
 import com.home.reader.ui.issues.viewmodel.IssuesViewModel
 import com.home.reader.ui.reader.configuration.ReaderConfig
 import com.home.reader.utils.Constants
@@ -37,26 +38,28 @@ import com.home.reader.utils.Constants
 @Composable
 fun IssuesScreen(
     viewModel: IssuesViewModel = viewModel(factory = AppViewModelProvider.Factory),
-    seriesId: Long,
-    seriesName: String,
+    config: IssuesScreenConfig,
     onNavigateToReaderScreen: (config: ReaderConfig) -> Unit
 ) {
-    val state by remember { viewModel.state }
+    val state by remember {
+        viewModel.initState(config)
+        viewModel.state
+    }
 
     var showRemoveDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var selectedIssueState by remember { mutableStateOf<Long?>(null) }
     val sheetState = rememberModalBottomSheetState()
 
-    LifecycleResumeEffect(seriesId) {
-        viewModel.refresh(seriesId)
+    LifecycleResumeEffect(config.seriesId) {
+        viewModel.refresh(config.seriesId)
         onPauseOrDispose { }
     }
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(text = seriesName) },
+                title = { Text(text = config.seriesName) },
                 modifier = Modifier.background(Color.White)
             )
         }
@@ -107,7 +110,6 @@ fun IssuesScreen(
             onConfirm = {
                 selectedIssueState?.let {
                     viewModel.removeIssue(it)
-                    viewModel.refresh(seriesId)
                 }
 
                 selectedIssueState = null

@@ -50,8 +50,10 @@ import com.home.reader.persistence.entity.User
 import com.home.reader.ui.AppViewModelProvider
 import com.home.reader.ui.catalogue.component.CatalogueSeriesItem
 import com.home.reader.ui.common.component.BottomSheetButton
+import com.home.reader.ui.common.component.LoadingFailAlert
 import com.home.reader.ui.common.component.RenameDialog
 import com.home.reader.ui.common.component.UpdateOnResume
+import com.home.reader.ui.issues.configuration.IssuesScreenConfig
 import com.home.reader.ui.series.component.SeriesItem
 import com.home.reader.ui.series.viewmodel.SeriesViewModel
 import com.home.reader.utils.Constants.COMICS_MIME_TYPES
@@ -61,7 +63,7 @@ import com.home.reader.utils.Constants.Sizes.COVER_WIDTH
 @Composable
 fun SeriesScreen(
     viewModel: SeriesViewModel = viewModel(factory = AppViewModelProvider.Factory),
-    onNavigateToIssuesScreen: (id: Long, name: String) -> Unit,
+    onNavigateToIssuesScreen: (config: IssuesScreenConfig) -> Unit,
     loginState: MutableState<User?>
 ) {
 
@@ -92,6 +94,7 @@ fun SeriesScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewModel.refresh()
+                remoteState.refresh()
             }
         }
 
@@ -105,7 +108,7 @@ fun SeriesScreen(
         }
     }
 
-    UpdateOnResume { seriesId: Long, _: Int, completed: Boolean ->
+    UpdateOnResume { _: Long, _: Int, completed: Boolean ->
         if (completed) {
             viewModel.refresh()
         }
@@ -169,6 +172,16 @@ fun SeriesScreen(
                     }
                 }
 
+                if (remoteState.loadState.hasError) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        LoadingFailAlert(
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                            onRefreshClick = { remoteState.refresh() }
+                        )
+                    }
+                    return@LazyVerticalGrid
+                }
+
                 items(remoteState.itemCount) { index ->
                     val item = remoteState[index]
                     if (item != null) {
@@ -176,7 +189,12 @@ fun SeriesScreen(
                             item = item,
                             coverUrl = viewModel.coverRequest(item.cover, "SMALL"),
                             onClick = {
-
+                                val config = IssuesScreenConfig(
+                                    seriesId = item.id,
+                                    seriesName = item.title,
+                                    mode = IssuesScreenConfig.Mode.REMOTE
+                                )
+                                onNavigateToIssuesScreen(config)
                             }
                         )
                     }

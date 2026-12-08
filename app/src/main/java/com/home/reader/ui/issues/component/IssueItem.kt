@@ -1,7 +1,5 @@
 package com.home.reader.ui.issues.component
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,18 +16,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.rememberAsyncImagePainter
+import coil3.compose.AsyncImage
 import com.home.reader.component.dto.IssueDto
 import com.home.reader.ui.reader.configuration.ReaderConfig
 import com.home.reader.utils.Constants
-import java.io.File
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun IssueItem(
     issue: IssueDto,
     onClick: (config: ReaderConfig) -> Unit,
-    onLongClock: (id: Long) -> Unit
+    onLongClock: (id: Long?) -> Unit
 ) {
     Column(
         verticalArrangement = Arrangement.Center,
@@ -51,8 +47,8 @@ fun IssueItem(
             )
 
     ) {
-        Image(
-            painter = rememberAsyncImagePainter(model = File(issue.coverPath)),
+        AsyncImage(
+            model = issue.coverPath,
             contentDescription = "Cover",
             modifier = Modifier
                 .width(Constants.Sizes.COVER_WIDTH)

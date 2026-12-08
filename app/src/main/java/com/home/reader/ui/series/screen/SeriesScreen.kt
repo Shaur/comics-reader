@@ -2,11 +2,15 @@ package com.home.reader.ui.series.screen
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
@@ -17,8 +21,10 @@ import androidx.compose.material.icons.sharp.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -29,18 +35,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.home.reader.persistence.entity.User
 import com.home.reader.ui.AppViewModelProvider
+import com.home.reader.ui.catalogue.component.CatalogueSeriesItem
 import com.home.reader.ui.common.component.BottomSheetButton
 import com.home.reader.ui.common.component.RenameDialog
 import com.home.reader.ui.common.component.UpdateOnResume
@@ -59,7 +67,9 @@ fun SeriesScreen(
 
     loginState.value = viewModel.loginState.value
 
-    val state by remember { viewModel.state }
+    val localState by remember { viewModel.localSeriesState }
+    val remoteState = viewModel.subscribedSeriesState.collectAsLazyPagingItems()
+    var unreadOnly by remember { viewModel.unreadOnly }
     var showRemoveDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var selectedSeriesState by remember { mutableStateOf<Long?>(null) }
@@ -127,12 +137,49 @@ fun SeriesScreen(
                 columns = GridCells.Adaptive(COVER_WIDTH),
                 modifier = Modifier.padding(paddings)
             ) {
-                items(state) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text("On device", style = MaterialTheme.typography.titleMedium)
+                }
+
+                items(localState) {
                     SeriesItem(
                         series = it,
                         onClick = onNavigateToIssuesScreen,
                         onLongClick = { id -> selectedSeriesState = id }
                     )
+                }
+
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "Subscribed",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Switch(
+                            checked = unreadOnly,
+                            onCheckedChange = {
+                                unreadOnly = it
+                                remoteState.refresh()
+                            }
+                        )
+                    }
+                }
+
+                items(remoteState.itemCount) { index ->
+                    val item = remoteState[index]
+                    if (item != null) {
+                        CatalogueSeriesItem(
+                            item = item,
+                            coverUrl = viewModel.coverRequest(item.cover, "SMALL"),
+                            onClick = {
+
+                            }
+                        )
+                    }
                 }
 
             }
@@ -156,7 +203,7 @@ fun SeriesScreen(
     if (showRenameDialog) {
         RenameDialog(
             title = "Rename series",
-            baseText = state.firstOrNull { it.id == selectedSeriesState }?.name ?: return,
+            baseText = localState.firstOrNull { it.id == selectedSeriesState }?.name ?: return,
             onDismiss = {
                 selectedSeriesState = null
                 showRenameDialog = false

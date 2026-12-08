@@ -20,6 +20,7 @@ object AppViewModelProvider {
         initializer {
             SeriesViewModel(
                 context = readerApplication().applicationContext,
+                api = readerApplication().container.api,
                 repository = readerApplication().container.seriesRepository,
                 issueRepository = readerApplication().container.issueRepository,
                 userRepository = readerApplication().container.userRepository

@@ -7,33 +7,59 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.home.reader.api.ApiHandler
 import com.home.reader.async.ImportComicsWorker
 import com.home.reader.async.ImportComicsWorker.Companion.IMPORT_WORKER_SERIES_ID_KEY
+import com.home.reader.async.SeriesPagingSource
 import com.home.reader.component.dto.SeriesDto
+import com.home.reader.api.dto.SeriesDto as RemoteSeriesDto
 import com.home.reader.persistence.entity.Issue
 import com.home.reader.persistence.entity.Series
 import com.home.reader.persistence.entity.User
 import com.home.reader.persistence.repository.IssueRepository
 import com.home.reader.persistence.repository.SeriesRepository
 import com.home.reader.persistence.repository.UserRepository
+import com.home.reader.utils.Constants.DEFAULT_PAGE_SIZE
 import com.home.reader.utils.coversPath
 import com.home.reader.utils.toNormalizedName
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlin.io.path.absolutePathString
 
 class SeriesViewModel(
     context: Context,
+    private val api: ApiHandler,
     private val repository: SeriesRepository,
     private val issueRepository: IssueRepository,
     private val userRepository: UserRepository
 ) : ViewModel() {
 
-    var state = mutableStateOf(listOf<SeriesDto>())
+    var localSeriesState = mutableStateOf(listOf<SeriesDto>())
+
+    var unreadOnly = mutableStateOf(true)
+
+    var subscribedSeriesState: Flow<PagingData<RemoteSeriesDto>> = Pager(
+        config = PagingConfig(
+            pageSize = DEFAULT_PAGE_SIZE,
+            enablePlaceholders = true
+        ),
+        pagingSourceFactory = {
+            SeriesPagingSource { limit, next ->
+                api.getSubscribedSeries(limit, next, unreadOnly.value)
+            }
+        },
+    )
+        .flow
+        .cachedIn(viewModelScope)
     var loginState = mutableStateOf<User?>(null)
 
     private val workerManager = WorkManager.getInstance(context)
@@ -88,14 +114,14 @@ class SeriesViewModel(
     private fun insertSeries(seriesId: Long) {
         viewModelScope.launch {
             val (series, issues) = repository.getSeriesById(seriesId)
-            val existsSeries = state.value.find { it.id == seriesId }
-            state.value = buildList {
+            val existsSeries = localSeriesState.value.find { it.id == seriesId }
+            localSeriesState.value = buildList {
                 if (existsSeries == null) {
                     add(convert(series, issues))
-                    addAll(state.value)
+                    addAll(localSeriesState.value)
                 } else {
                     add(convert(series, issues))
-                    addAll(state.value - existsSeries)
+                    addAll(localSeriesState.value - existsSeries)
                 }
             }
         }
@@ -103,15 +129,17 @@ class SeriesViewModel(
 
     fun updateCompletedIssue(seriesId: Long) {
         viewModelScope.launch {
-            val existsSeries = state.value.find { it.id == seriesId }
-            state.value = buildList {
+            val existsSeries = localSeriesState.value.find { it.id == seriesId }
+            localSeriesState.value = buildList {
                 if (existsSeries != null) {
                     add(existsSeries.copy(completedIssues = existsSeries.completedIssues + 1))
-                    addAll(state.value - existsSeries)
+                    addAll(localSeriesState.value - existsSeries)
                 }
             }
         }
     }
+
+    fun coverRequest(url: String, size: String = "ORIGINAL"): String = api.buildImageUrl(url, size)
 
     private fun convert(series: Series, issues: List<Issue>): SeriesDto {
         val sortedIssues = issues.sortedWith(
@@ -131,8 +159,8 @@ class SeriesViewModel(
             val all = repository.getAll()
                 .filter { (_, issues) -> issues.isNotEmpty() }
                 .map { (series, issues) -> convert(series, issues) }
-            Log.i("Refresh-debug", "All: ${all.size}")
-            state.value = all
+
+            localSeriesState.value = all
         }
     }
 
@@ -149,8 +177,8 @@ class SeriesViewModel(
             val resolveId = series?.id ?: id
             val resolveSeries = repository.getSeriesById(resolveId)
 
-            val ss = state.value.filter { it.id != id || it.id != series?.id }
-            state.value = buildList {
+            val ss = localSeriesState.value.filter { it.id != id || it.id != series?.id }
+            localSeriesState.value = buildList {
                 addAll(ss)
                 add(convert(resolveSeries.series, resolveSeries.issues))
             }

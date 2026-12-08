@@ -38,6 +38,8 @@ class ApiProcessor(private val host: String) {
         const val ISSUES = "/issues"
 
         const val NEW = "/new"
+
+        const val SUBSCRIBED = "/subscribed"
     }
 
     fun login(username: String, password: String): Result<Token> {
@@ -66,6 +68,21 @@ class ApiProcessor(private val host: String) {
         val request = Request.Builder()
             .get()
             .url("$host$SERIES$NEW?limit=$limit${next?.let { "&cursor=$it" } ?: ""}")
+            .addAuthorizationHeader(token)
+            .build()
+
+        return client.newCall(request).execute().toResult(SeriesBatchDto::class.java)
+    }
+
+    fun getSubscribedSeries(
+        token: String,
+        limit: Int,
+        next: String? = null,
+        unreadOnly: Boolean
+    ): Result<SeriesBatchDto> {
+        val request = Request.Builder()
+            .get()
+            .url("$host$SERIES$SUBSCRIBED?unreadOnly=$unreadOnly&limit=$limit${next?.let { "&cursor=$it" } ?: ""}")
             .addAuthorizationHeader(token)
             .build()
 

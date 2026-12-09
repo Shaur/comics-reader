@@ -24,8 +24,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -49,6 +51,7 @@ import com.google.accompanist.permissions.rememberPermissionState
 import com.home.reader.persistence.entity.User
 import com.home.reader.ui.AppViewModelProvider
 import com.home.reader.ui.catalogue.component.CatalogueSeriesItem
+import com.home.reader.ui.catalogue.component.ItemSize
 import com.home.reader.ui.common.component.BottomSheetButton
 import com.home.reader.ui.common.component.LoadingFailAlert
 import com.home.reader.ui.common.component.RenameDialog
@@ -57,7 +60,7 @@ import com.home.reader.ui.issues.configuration.IssuesScreenConfig
 import com.home.reader.ui.series.component.SeriesItem
 import com.home.reader.ui.series.viewmodel.SeriesViewModel
 import com.home.reader.utils.Constants.COMICS_MIME_TYPES
-import com.home.reader.utils.Constants.Sizes.COVER_WIDTH
+import com.home.reader.utils.Constants.Sizes.BIG_COVER_WIDTH
 
 @OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -135,10 +138,9 @@ fun SeriesScreen(
         }
     ) { paddings ->
 
-        Column {
+        Column(modifier = Modifier.padding(paddings)) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(COVER_WIDTH),
-                modifier = Modifier.padding(paddings)
+                columns = GridCells.Adaptive(BIG_COVER_WIDTH)
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text("On device", style = MaterialTheme.typography.titleMedium)
@@ -187,7 +189,15 @@ fun SeriesScreen(
                     if (item != null) {
                         CatalogueSeriesItem(
                             item = item,
-                            coverUrl = viewModel.coverRequest(item.cover, "SMALL"),
+                            coverUrl = viewModel.coverRequest(item.cover, "MEDIUM"),
+                            size = ItemSize.BIG,
+                            onSubscriptionChange = { seriesId, subscription ->
+                                val ok = viewModel.updateSubscription(seriesId, subscription)
+                                if (ok && !subscription) {
+                                    remoteState.refresh()
+                                }
+                                ok
+                            },
                             onClick = {
                                 val config = IssuesScreenConfig(
                                     seriesId = item.id,

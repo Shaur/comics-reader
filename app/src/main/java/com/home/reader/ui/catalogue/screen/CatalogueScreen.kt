@@ -21,10 +21,11 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.home.reader.ui.AppViewModelProvider
 import com.home.reader.ui.catalogue.component.CatalogueSeriesItem
+import com.home.reader.ui.catalogue.component.ItemSize
 import com.home.reader.ui.catalogue.viewmodel.CatalogueViewModel
 import com.home.reader.ui.issues.configuration.IssuesScreenConfig
 import com.home.reader.ui.issues.configuration.IssuesScreenConfig.Mode
-import com.home.reader.utils.Constants.Sizes.COVER_WIDTH
+import com.home.reader.utils.Constants.Sizes.BIG_COVER_WIDTH
 
 @Composable
 fun CatalogueScreen(
@@ -49,7 +50,7 @@ fun CatalogueScreen(
         ) {
 
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(COVER_WIDTH),
+                columns = GridCells.Adaptive(BIG_COVER_WIDTH),
                 state = seriesGridState,
                 modifier = Modifier.padding(top = 10.dp)
             ) {
@@ -66,6 +67,7 @@ fun CatalogueScreen(
                                     CatalogueSeriesItem(
                                         item = item,
                                         coverUrl = viewModel.coverRequest(item.cover, "SMALL"),
+                                        onSubscriptionChange = viewModel::updateSubscription,
                                         onClick = {
                                             val config = IssuesScreenConfig(
                                                 seriesId = item.id,
@@ -90,7 +92,9 @@ fun CatalogueScreen(
                     if (item != null) {
                         CatalogueSeriesItem(
                             item = item,
-                            coverUrl = viewModel.coverRequest(item.cover, "SMALL"),
+                            size = ItemSize.BIG,
+                            coverUrl = viewModel.coverRequest(item.cover, "MEDIUM"),
+                            onSubscriptionChange = viewModel::updateSubscription,
                             onClick = {
                                 val config = IssuesScreenConfig(
                                     seriesId = item.id,

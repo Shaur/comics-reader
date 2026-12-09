@@ -2,7 +2,6 @@ package com.home.reader.ui.series.viewmodel
 
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
@@ -30,6 +29,7 @@ import com.home.reader.persistence.repository.UserRepository
 import com.home.reader.utils.Constants.DEFAULT_PAGE_SIZE
 import com.home.reader.utils.coversPath
 import com.home.reader.utils.toNormalizedName
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -184,6 +184,10 @@ class SeriesViewModel(
             }
         }
 
+    }
+
+    suspend fun updateSubscription(seriesId: Long, subscribed: Boolean): Boolean {
+        return api.updateSubscription(seriesId, subscribed)
     }
 
     override fun onCleared() {

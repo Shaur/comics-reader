@@ -18,6 +18,10 @@ object Constants {
     object Sizes {
         val COVER_WIDTH = 110.dp
         val COVER_HEIGHT = 177.dp
+
+        val BIG_COVER_WIDTH = 150.dp
+
+        val BIG_COVER_HEIGHT = 243.dp
     }
 
     const val DEFAULT_PAGE_SIZE = 20

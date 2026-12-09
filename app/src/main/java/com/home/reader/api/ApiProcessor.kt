@@ -12,6 +12,7 @@ import com.home.reader.api.dto.Token
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.InputStreamReader
@@ -148,6 +149,22 @@ class ApiProcessor(private val host: String) {
             .build()
 
         return client.newCall(request).execute().toResult<IssueDto>()
+    }
+
+    fun updateSubscription(seriesId: Long, subscribed: Boolean, token: String): Result<Boolean> {
+        val tail = if (subscribed) "/subscribe" else "/unsubscribe"
+        val path = "$host$SERIES/$seriesId$tail"
+        val request = Request.Builder()
+            .put(RequestBody.EMPTY)
+            .url(path)
+            .addAuthorizationHeader(token)
+            .build()
+
+        return runCatching {
+            val result = client.newCall(request).execute()
+            Result(result.code == 200)
+        }
+            .getOrElse { Result(false) }
     }
 
     private fun Request.Builder.addAuthorizationHeader(token: String): Request.Builder {

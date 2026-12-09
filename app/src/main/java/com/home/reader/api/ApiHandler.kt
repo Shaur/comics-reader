@@ -89,6 +89,10 @@ class ApiHandler(private val userRepository: UserRepository) {
         withToken { processor.updateProgress(issueId, currentPage, it) }
     }
 
+    suspend fun updateSubscription(seriesId: Long, subscribed: Boolean): Boolean {
+        return withToken { processor.updateSubscription(seriesId, subscribed, it) }
+    }
+
     fun buildImageUrl(url: String, size: String = "ORIGINAL"): String = processor.buildImageUrl(url, size)
 
     private suspend fun <T> withToken(action: (String) -> Result<T>): T {

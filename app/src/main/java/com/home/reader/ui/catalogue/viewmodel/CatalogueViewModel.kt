@@ -10,7 +10,9 @@ import com.home.reader.api.ApiHandler
 import com.home.reader.api.dto.SeriesDto
 import com.home.reader.async.SeriesPagingSource
 import com.home.reader.utils.Constants.DEFAULT_PAGE_SIZE
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
 class CatalogueViewModel(
     private val api: ApiHandler
@@ -35,6 +37,10 @@ class CatalogueViewModel(
     )
         .flow
         .cachedIn(viewModelScope)
+
+    suspend fun updateSubscription(seriesId: Long, subscribed: Boolean): Boolean {
+        return api.updateSubscription(seriesId, subscribed)
+    }
 
     fun coverRequest(url: String, size: String = "ORIGINAL"): String = api.buildImageUrl(url, size)
 

@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-12-08T14:23:01.001095720Z">
+        <DropdownSelection timestamp="2026-12-10T10:38:16.643914311Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="Wireless" identifier="serviceName=adb-R5GL71H2VWT-ny4OpT" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=/home/shaur/.android/avd/Pixel_10_Pro_Fold.avd" />
             </handle>
           </Target>
         </DropdownSelection>

@@ -128,11 +128,5 @@ fun CatalogueSeriesItem(
                 )
             }
         }
-
-//        Text(
-//            text = "${item.completedIssuesCount}/${item.issuesCount}",
-//            fontSize = 12.sp,
-//            lineHeight = 13.sp
-//        )
     }
 }

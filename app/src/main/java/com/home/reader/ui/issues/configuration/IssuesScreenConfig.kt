@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 data class IssuesScreenConfig(
     val seriesId: Long,
     val seriesName: String,
+    val subscribed: Boolean,
     val mode: Mode
 ) {
    enum class Mode {

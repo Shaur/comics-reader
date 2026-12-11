@@ -74,7 +74,6 @@ android {
 }
 
 dependencies {
-    implementation("androidx.compose.material3:material3:1.5.0")
     val lifecycleVersion = "2.11.0"
     val jwtVersion = "0.13.0"
     val roomVersion = "2.8.5"
@@ -85,6 +84,7 @@ dependencies {
 
     implementation("androidx.work:work-runtime-ktx:2.11.2")
 
+    implementation("androidx.compose.material3:material3:1.5.0")
     implementation("androidx.compose.material3:material3-adaptive-navigation-suite")
 
     implementation("org.apache.commons:commons-text:1.15.0")
@@ -109,7 +109,6 @@ dependencies {
     implementation("com.google.mlkit:text-recognition:16.0.1")
 
     implementation("androidx.navigation:navigation-compose:2.10.1")
-    implementation("androidx.compose.material3:material3:1.4.0")
     implementation("androidx.compose.material:material:$composeVersion")
     implementation("androidx.compose.ui:ui-tooling-preview:$composeVersion")
     debugImplementation("androidx.compose.ui:ui-tooling:$composeVersion")

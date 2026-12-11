@@ -28,7 +28,6 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -78,7 +77,7 @@ fun SeriesScreen(
     var showRemoveDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var selectedSeriesState by remember { mutableStateOf<Long?>(null) }
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
     val storagePermissionState = rememberPermissionState(
         android.Manifest.permission.READ_EXTERNAL_STORAGE
@@ -202,6 +201,7 @@ fun SeriesScreen(
                                 val config = IssuesScreenConfig(
                                     seriesId = item.id,
                                     seriesName = item.title,
+                                    subscribed = item.subscribed,
                                     mode = IssuesScreenConfig.Mode.REMOTE
                                 )
                                 onNavigateToIssuesScreen(config)

@@ -40,6 +40,7 @@ fun SeriesItem(
                         IssuesScreenConfig(
                             series.id,
                             series.name,
+                            series.subscribed,
                             IssuesScreenConfig.Mode.LOCAL
                         )
                     )

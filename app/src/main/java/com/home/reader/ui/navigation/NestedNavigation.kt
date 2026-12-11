@@ -44,6 +44,7 @@ fun NavGraphBuilder.authenticatedGraph(
         ) {
             IssuesScreen(
                 config = it.toRoute(),
+                onBack = { controller.popBackStack() },
                 onNavigateToReaderScreen = { config -> controller.navigate(config) }
             )
         }

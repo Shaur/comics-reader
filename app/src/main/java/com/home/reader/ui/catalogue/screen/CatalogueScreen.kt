@@ -72,6 +72,7 @@ fun CatalogueScreen(
                                             val config = IssuesScreenConfig(
                                                 seriesId = item.id,
                                                 seriesName = item.title,
+                                                subscribed = item.subscribed,
                                                 Mode.REMOTE
                                             )
 
@@ -99,6 +100,7 @@ fun CatalogueScreen(
                                 val config = IssuesScreenConfig(
                                     seriesId = item.id,
                                     seriesName = item.title,
+                                    subscribed = item.subscribed,
                                     Mode.REMOTE
                                 )
 
